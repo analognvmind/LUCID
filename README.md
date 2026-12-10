@@ -1,6 +1,6 @@
-# Screenshot Perfect
+# LUCID
 
-Implement exactly the screenshot and nothing else
+Think clearly. Work smarter. An AI workplace assistant for emails, meeting notes, task planning, research and everyday work questions.
 
 This project was built with [Lovable](https://lovable.dev).
 
