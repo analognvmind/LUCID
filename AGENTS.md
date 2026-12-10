@@ -45,3 +45,11 @@ Common findings:
   handler.
 - Component defined inside a component: move it to module level.
 - File over 600 lines: move a component, hook or helper into its own file.
+
+## Architecture
+
+- All AI calls go through the single streaming route `src/routes/api/ai.ts`, validated by the union in `src/lib/ai-tools.ts`; prompts live in `src/lib/ai-prompts.server.ts`. Why: one place keeps the gateway key, model and limits server-side.
+- A new AI tool adds a variant to that union, a prompt case, a route file using `ToolPage` + `useAiTool`, and an entry in `src/lib/nav.ts`. Why: sidebar, dashboard and layout stay in sync.
+- The route streams plain text; a mid-stream failure is sent after `STREAM_ERROR_MARK`. Why: HTTP status cannot change once streaming starts.
+- The app is dark-only: `:root` and `.dark` share one token set in `src/styles.css`. Why: the brand is a single navy/charcoal palette.
+- No UI may show hard-coded AI output or made-up statistics. Why: owner requirement for genuine AI responses.
