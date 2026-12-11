@@ -50,6 +50,7 @@ Common findings:
 
 - All AI calls go through the single streaming route `src/routes/api/ai.ts`, validated by the union in `src/lib/ai-tools.ts`; prompts live in `src/lib/ai-prompts.server.ts`. Why: one place keeps the gateway key, model and limits server-side.
 - A new AI tool adds a variant to that union, a prompt case, a route file using `ToolPage` + `useAiTool`, and an entry in `src/lib/nav.ts`. Why: sidebar, dashboard and layout stay in sync.
+- The research tool searches the web first in `src/lib/web-search.server.ts` (Perplexity `POST /search` through the connector gateway, the only endpoint the managed connection allows), passes the results to the model, and the route appends the source links itself. Why: links are never model-written, and Perplexity chat/sonar endpoints are blocked on this connection.
 - The route streams plain text; a mid-stream failure is sent after `STREAM_ERROR_MARK`. Why: HTTP status cannot change once streaming starts.
 - The app is dark-only: `:root` and `.dark` share one token set in `src/styles.css`. Why: the brand is a single navy/charcoal palette.
 - No UI may show hard-coded AI output or made-up statistics. Why: owner requirement for genuine AI responses.

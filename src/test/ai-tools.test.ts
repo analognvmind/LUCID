@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { aiRequestSchema } from "@/lib/ai-tools";
 import { buildPrompt } from "@/lib/ai-prompts.server";
+import { sourcesMarkdown } from "@/lib/web-search.server";
 
 describe("email generator", () => {
   const base = { tool: "email", recipient: "", purpose: "Ask for a meeting", context: "" };
@@ -32,5 +33,20 @@ describe("meeting summarizer", () => {
     for (const section of ["## Key decisions", "## Action items", "## Deadlines"]) {
       expect(instructions).toContain(section);
     }
+  });
+});
+
+describe("research assistant", () => {
+  const sources = [{ title: "Trial results", url: "https://example.org/trial", snippet: "Output held steady.", date: "2026-11-02" }];
+
+  it("answers from the live web search results it is given", () => {
+    const { instructions, input } = buildPrompt({ tool: "research", topic: "Four-day week", focus: "", depth: "Brief" }, sources);
+    expect(input[0]?.content).toContain("[1] Trial results");
+    expect(input[0]?.content).toContain("Output held steady.");
+    expect(instructions).not.toContain("cannot browse");
+  });
+
+  it("lists every searched page as a numbered link", () => {
+    expect(sourcesMarkdown(sources)).toContain("1. [Trial results](https://example.org/trial) — 2026-11-02");
   });
 });

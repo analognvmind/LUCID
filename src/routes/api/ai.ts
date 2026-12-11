@@ -7,8 +7,10 @@ import {
 } from "@lovable.dev/ai-gateway";
 import { aiRequestSchema, STREAM_ERROR_MARK } from "@/lib/ai-tools";
 import { buildPrompt } from "@/lib/ai-prompts.server";
+import { searchWeb, sourcesMarkdown, WebSearchError, type WebSource } from "@/lib/web-search.server";
 
 function friendlyError(err: unknown): { message: string; status: number } {
+  if (err instanceof WebSearchError) return { message: err.message, status: err.status };
   if (err instanceof PaymentRequiredError) {
     return { message: "AI usage credits have run out for this workspace. Add credits, then try again.", status: 402 };
   }
@@ -40,7 +42,18 @@ export const Route = createFileRoute("/api/ai")({
             { status: 400 },
           );
         }
-        const { instructions, input } = buildPrompt(parsed.data);
+        const req = parsed.data;
+        let sources: WebSource[] = [];
+        if (req.tool === "research") {
+          try {
+            const query = `${req.topic} ${req.focus}`.trim().slice(0, 400);
+            sources = await searchWeb(query, req.depth === "Brief" ? 5 : 8);
+          } catch (err) {
+            const { message, status } = friendlyError(err);
+            return Response.json({ error: message }, { status });
+          }
+        }
+        const { instructions, input } = buildPrompt(req, sources);
 
         let stream;
         try {
@@ -64,6 +77,7 @@ export const Route = createFileRoute("/api/ai")({
                   controller.enqueue(encoder.encode(event.delta));
                 }
               }
+              if (sources.length > 0) controller.enqueue(encoder.encode(sourcesMarkdown(sources)));
             } catch (err) {
               // Headers are already sent, so the failure travels inside the stream.
               controller.enqueue(encoder.encode(STREAM_ERROR_MARK + friendlyError(err).message));

@@ -12,9 +12,9 @@ export const Route = createFileRoute("/research")({
   head: () => ({
     meta: [
       { title: "AI Research Assistant — LUCID" },
-      { name: "description", content: "Research a topic and get summarised findings with structured insights from AI." },
+      { name: "description", content: "Research a topic with a live web search and get summarised findings with linked sources." },
       { property: "og:title", content: "AI Research Assistant — LUCID" },
-      { property: "og:description", content: "Research a topic and get summarised findings with structured insights from AI." },
+      { property: "og:description", content: "Research a topic with a live web search and get summarised findings with linked sources." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -31,13 +31,13 @@ function ResearchPage() {
     <ToolPage
       icon={Search}
       title="AI Research Assistant"
-      description="Get a structured briefing on a topic. LUCID answers from the AI model's general knowledge, not a live web search, so verify key facts."
+      description="Get a structured briefing on a topic. LUCID searches the live web, then summarises what it finds with numbered links to the sources. Check key facts in the originals."
       ai={ai}
       canSubmit={topic.trim().length > 0}
       submitLabel="Research topic"
       onSubmit={() => ai.run({ tool: "research", topic, focus, depth })}
       outputTitle="Research briefing"
-      emptyHint="Enter a topic to get an overview, key findings and structured insights."
+      emptyHint="Enter a topic to search the web and get an overview, key findings and linked sources."
     >
       <Field id="topic" label="Topic">
         <Input id="topic" required value={topic} onChange={(e) => setTopic(e.target.value)} maxLength={500} placeholder="e.g. Four-day work week in professional services" />
